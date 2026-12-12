@@ -281,7 +281,8 @@ procedure Ds_Check is
       Expect_Error (H & "a,b,-1,g,hist,X:1," & LF, Bad_Number, 2, 3);
       Expect_Error (H & "a,b,1,g,guess,X:1," & LF, Bad_Source, 2, 5);
       Expect_Error (H & "a,b,1,g,hist,X1," & LF, Bad_Ref, 2, 6);
-      Expect_Error (H & "a,b,1,g,manual,49.3," & LF, Bad_Ref, 2, 6);
+      --  Only hist and own exist; any other source is refused, manual too.
+      Expect_Error (H & "a,b,1,g,manual,X 1," & LF, Bad_Source, 2, 5);
       Expect_Error (H & "a,b,1,g,own,note," & LF, Bad_Ref, 2, 6);
       Expect_Error (H & "a,b,1,g,own,B-1," & LF & "a,b,2,g,own,B-1," & LF,
                     Duplicate_Row, 3, 1);
