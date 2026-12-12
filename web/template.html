@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Supply</title>
+<style>
+:root { color-scheme: dark; --bg: #1b1710; --fg: #eadfc6; --dim: #a69a7f; --line: #4a4128; --acc: #d8a040; --bad: #e0705a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+main { max-width: 980px; margin: 0 auto; padding: 12px; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.4rem; margin: 0; letter-spacing: .04em; }
+h2 { font-size: 1rem; margin: 18px 0 6px; color: var(--acc); }
+.stamp { color: var(--dim); font-size: .8rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+button, input { font: inherit; color: var(--fg); background: #2b2416; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; }
+button { cursor: pointer; min-height: 36px; }
+button:hover { border-color: var(--acc); }
+button[aria-pressed="true"] { outline: 2px solid var(--acc); }
+input { width: 9em; }
+.flag { width: 32px; height: 22px; padding: 0; min-height: 0; border: 1px solid #000; display: block; background: none; }
+.flag svg { width: 100%; height: 100%; display: block; }
+.flag[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+.flags { display: flex; gap: 6px; align-items: center; }
+.state { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: #231d12; }
+.state b { color: var(--acc); font-weight: 600; }
+.ok { color: #8cc26a; } .no { color: var(--bad); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--dim); font-weight: 500; }
+.scroll { overflow-x: auto; }
+.hash { font-family: ui-monospace, monospace; word-break: break-all; }
+.note { color: var(--dim); font-size: .85rem; margin-top: 16px; }
+#dbg { display: none; margin-top: 14px; border: 1px dashed var(--line); padding: 8px; font: 12px/1.35 ui-monospace, monospace; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+#dlg { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; padding: 12px; }
+#dlg .box { background: #231d12; border: 1px solid var(--acc); border-radius: 6px; padding: 14px; width: min(460px, 100%); }
+#dlg textarea { width: 100%; height: 90px; font: inherit; color: var(--fg); background: #1b1710; border: 1px solid var(--line); }
+#err { color: var(--bad); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Desert Supply</h1><div class="stamp" id="stamp">__STAMP__</div></div>
+  <div class="flags">
+    <button id="btnSound" aria-pressed="false"></button>
+    <button class="flag" data-lang="en-GB" title="English"><svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></button>
+    <button class="flag" data-lang="de" title="Deutsch"><svg viewBox="0 0 5 3"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#D00"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg></button>
+    <button class="flag" data-lang="es" title="Español"><svg viewBox="0 0 4 3"><rect width="4" height="3" fill="#AA151B"/><rect y=".75" width="4" height="1.5" fill="#F1BF00"/></svg></button>
+    <button class="flag" data-lang="fr" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg></button>
+  </div>
+</header>
+<p id="intro"></p>
+<div class="bar">
+  <label><span id="lblSeed"></span> <input id="seed" type="number" min="0" max="4294967295" value="1"></label>
+  <button id="btnReset"></button>
+  <button id="btnWeek"></button>
+  <button id="btnRun"></button>
+  <button id="btnDebug" aria-pressed="false"></button>
+  <button id="btnReport"></button>
+</div>
+<div id="err" role="alert"></div>
+<div class="state">
+  <span><span id="kDate"></span> <b id="vDate"></b></span>
+  <span><span id="kWeek"></span> <b id="vWeek"></b></span>
+  <span><span id="kBal"></span> <b id="vBal"></b></span>
+  <span><span id="kHash"></span> <b id="vHash" class="hash"></b></span>
+</div>
+<h2 id="hDepots"></h2>
+<div class="scroll"><table id="tDepots"></table></div>
+<h2 id="hUnits"></h2>
+<div class="scroll"><table id="tUnits"></table></div>
+<h2 id="hBook"></h2>
+<div class="scroll"><table id="tBook"></table></div>
+<pre id="dbg"></pre>
+<p class="note" id="foot"></p>
+</main>
+<div id="dlg"><div class="box">
+  <h2 id="rpTitle" style="margin-top:0"></h2>
+  <label><span id="rpPrompt"></span><br><textarea id="rpText"></textarea></label>
+  <div class="bar"><button id="rpGo"></button><button id="rpCancel"></button></div>
+</div></div>
+<script>
+"use strict";
+const STAMP = document.getElementById("stamp").textContent;
+const WASM_B64 = "__WASM_BASE64__";
+const T = {
+  "en-GB": {
+    intro: "A tiny supply kernel of the desert war, running as Plain Ada in WebAssembly: three hexes, a port and a forward depot for one side, a depot for the other, one formation each. Every week it issues stores, then three stages of water, fuel and ammunition are drawn, and fuel and water evaporate. Movement and firing are dice stand-ins; every number comes from data/ with a source.",
+    seed: "Seed", reset: "Reset", week: "Next week", run: "13 weeks", debug: "Debug", report: "Report (F9)",
+    soundOn: "Sound on", soundOff: "Sound off", date: "Week starts", weeks: "Weeks played", bal: "Books balanced", hash: "State hash",
+    yes: "yes", no: "NO", depots: "Depots and supply points (kg)", units: "Formations: unmet need so far (kg)", book: "Books per side (kg)",
+    name: "Name", hex: "Hex", owner: "Side", water: "Water", fuel: "Fuel", ammo: "Ammo", stores: "Stores",
+    axis: "Axis", cw: "Commonwealth", port: "Axis port depot", fwd: "Axis forward depot", cwd: "Commonwealth supply point",
+    uAxis: "Axis test formation", uCw: "Commonwealth test formation", consumed: "Consumed", lost: "Lost",
+    foot: "Test page, Plain Ada compiled to WebAssembly \u00b7 F9 = report \u00b7 values and sources: data/ and SOURCES.md in the repository",
+    rpTitle: "Report (F9)", rpPrompt: "What did you expect?", download: "Download", cancel: "Cancel",
+    errSetup: "Setup failed", errWeek: "The engine refused a week", over: "too large"
+  },
+  de: {
+    intro: "Ein winziger Nachschubkern des Wüstenkriegs, als reines Ada in WebAssembly: drei Felder, ein Hafen- und ein Frontdepot für die eine Seite, ein Depot für die andere, je ein Verband. Jede Woche werden Vorräte ausgegeben, dann in drei Abschnitten Wasser, Treibstoff und Munition gezogen; Treibstoff und Wasser verdunsten. Bewegung und Feuer sind Würfel-Platzhalter; jede Zahl stammt aus data/ mit Quelle.",
+    seed: "Seed", reset: "Neu", week: "Nächste Woche", run: "13 Wochen", debug: "Debug", report: "Bericht (F9)",
+    soundOn: "Ton an", soundOff: "Ton aus", date: "Woche beginnt", weeks: "Gespielte Wochen", bal: "Bilanz stimmt", hash: "Zustands-Hash",
+    yes: "ja", no: "NEIN", depots: "Depots und Versorgungspunkte (kg)", units: "Verbände: bisher ungedeckter Bedarf (kg)", book: "Bilanz je Seite (kg)",
+    name: "Name", hex: "Feld", owner: "Seite", water: "Wasser", fuel: "Treibstoff", ammo: "Munition", stores: "Verpflegung",
+    axis: "Achse", cw: "Commonwealth", port: "Achse Hafendepot", fwd: "Achse Frontdepot", cwd: "Commonwealth Versorgungspunkt",
+    uAxis: "Achse Testverband", uCw: "Commonwealth Testverband", consumed: "Verbraucht", lost: "Verloren",
+    foot: "Testseite, reines Ada nach WebAssembly übersetzt \u00b7 F9 = Bericht \u00b7 Werte und Quellen: data/ und SOURCES.md im Repository",
+    rpTitle: "Bericht (F9)", rpPrompt: "Was hast du erwartet?", download: "Herunterladen", cancel: "Abbrechen",
+    errSetup: "Start fehlgeschlagen", errWeek: "Die Engine hat eine Woche abgelehnt", over: "zu gro\u00df"
+  },
+  es: {
+    intro: "Un diminuto n\u00facleo de suministros de la guerra del desierto, en Ada puro sobre WebAssembly: tres hex\u00e1gonos, un puerto y un dep\u00f3sito avanzado de un bando, un dep\u00f3sito del otro, una formaci\u00f3n cada uno. Cada semana se reparten v\u00edveres; luego, en tres etapas, se retiran agua, combustible y munici\u00f3n, y combustible y agua se evaporan. Movimiento y fuego son dados provisionales; cada n\u00famero viene de data/ con su fuente.",
+    seed: "Semilla", reset: "Reiniciar", week: "Siguiente semana", run: "13 semanas", debug: "Depurar", report: "Informe (F9)",
+    soundOn: "Sonido s\u00ed", soundOff: "Sonido no", date: "La semana empieza", weeks: "Semanas jugadas", bal: "Cuentas cuadran", hash: "Hash del estado",
+    yes: "s\u00ed", no: "NO", depots: "Dep\u00f3sitos y puntos de suministro (kg)", units: "Formaciones: necesidad sin cubrir hasta ahora (kg)", book: "Cuentas por bando (kg)",
+    name: "Nombre", hex: "Hex.", owner: "Bando", water: "Agua", fuel: "Combustible", ammo: "Munici\u00f3n", stores: "V\u00edveres",
+    axis: "Eje", cw: "Commonwealth", port: "Dep\u00f3sito del puerto (Eje)", fwd: "Dep\u00f3sito avanzado (Eje)", cwd: "Punto de suministro (Commonwealth)",
+    uAxis: "Formaci\u00f3n de prueba (Eje)", uCw: "Formaci\u00f3n de prueba (Commonwealth)", consumed: "Consumido", lost: "Perdido",
+    foot: "P\u00e1gina de prueba, Ada puro compilado a WebAssembly \u00b7 F9 = informe \u00b7 valores y fuentes: data/ y SOURCES.md en el repositorio",
+    rpTitle: "Informe (F9)", rpPrompt: "\u00bfQu\u00e9 esperabas?", download: "Descargar", cancel: "Cancelar",
+    errSetup: "Fall\u00f3 el inicio", errWeek: "El motor rechaz\u00f3 una semana", over: "demasiado grande"
+  },
+  fr: {
+    intro: "Un minuscule noyau d\u2019approvisionnement de la guerre du d\u00e9sert, en Ada pur sous WebAssembly : trois hexagones, un port et un d\u00e9p\u00f4t avanc\u00e9 pour un camp, un d\u00e9p\u00f4t pour l\u2019autre, une formation chacun. Chaque semaine, les vivres sont distribu\u00e9s, puis en trois \u00e9tapes l\u2019eau, le carburant et les munitions sont pr\u00e9lev\u00e9s, et carburant et eau s\u2019\u00e9vaporent. Mouvement et tir sont des d\u00e9s provisoires ; chaque nombre vient de data/ avec sa source.",
+    seed: "Graine", reset: "R\u00e9initialiser", week: "Semaine suivante", run: "13 semaines", debug: "Debug", report: "Rapport (F9)",
+    soundOn: "Son activ\u00e9", soundOff: "Son coup\u00e9", date: "La semaine commence", weeks: "Semaines jou\u00e9es", bal: "Comptes \u00e9quilibr\u00e9s", hash: "Hash de l\u2019\u00e9tat",
+    yes: "oui", no: "NON", depots: "D\u00e9p\u00f4ts et points d\u2019approvisionnement (kg)", units: "Formations : besoin non couvert jusqu\u2019ici (kg)", book: "Comptes par camp (kg)",
+    name: "Nom", hex: "Hex.", owner: "Camp", water: "Eau", fuel: "Carburant", ammo: "Munitions", stores: "Vivres",
+    axis: "Axe", cw: "Commonwealth", port: "D\u00e9p\u00f4t du port (Axe)", fwd: "D\u00e9p\u00f4t avanc\u00e9 (Axe)", cwd: "Point d\u2019approvisionnement (Commonwealth)",
+    uAxis: "Formation d\u2019essai (Axe)", uCw: "Formation d\u2019essai (Commonwealth)", consumed: "Consomm\u00e9", lost: "Perdu",
+    foot: "Page d\u2019essai, Ada pur compil\u00e9 en WebAssembly \u00b7 F9 = rapport \u00b7 valeurs et sources : data/ et SOURCES.md dans le d\u00e9p\u00f4t",
+    rpTitle: "Rapport (F9)", rpPrompt: "Qu\u2019attendiez-vous ?", download: "T\u00e9l\u00e9charger", cancel: "Annuler",
+    errSetup: "\u00c9chec du d\u00e9marrage", errWeek: "Le moteur a refus\u00e9 une semaine", over: "trop grand"
+  }
+};
+const $ = (id) => document.getElementById(id);
+const store = { get: (k, d) => { try { const v = localStorage.getItem("ds." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set: (k, v) => { try { localStorage.setItem("ds." + k, JSON.stringify(v)); } catch (e) { /* storage may be off */ } } };
+let lang = store.get("lang", "en-GB"); if (!T[lang]) lang = "en-GB";
+let soundOn = store.get("sound", true), debugOn = store.get("debug", false);
+const tr = (k) => T[lang][k];
+const events = [], errors = [];
+let dropped = 0;
+function event(type, data) { if (events.length >= 200) { events.shift(); dropped++; } events.push({ t: Date.now(), type, ...data }); }
+window.addEventListener("error", (e) => { errors.push({ message: String(e.message), file: e.filename, line: e.lineno }); showErr(String(e.message)); });
+window.addEventListener("unhandledrejection", (e) => { errors.push({ message: String(e.reason) }); showErr(String(e.reason)); });
+function showErr(msg) { $("err").textContent = msg; }
+
+// ---- Sound: soft click, unlocked by the first tap ----
+let audio = null;
+function click(f = 480) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f; g.gain.setValueAtTime(0.04, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.09);
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.1);
+  } catch (e) { errors.push({ message: "audio: " + e }); }
+}
+
+// ---- Engine ----
+let ada = null, seed = 1;
+const GOODS = ["water", "fuel", "ammo", "stores"];
+function kgText(v) { return v === -2 ? tr("over") : v < 0 ? "?" : v.toLocaleString(lang); }
+function hash64() { const h = (x) => (x >>> 0).toString(16).padStart(8, "0"); return h(ada.ds_hash_hi()) + h(ada.ds_hash_lo()); }
+function dateText() { const d = String(ada.ds_date()); return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6); }
+function setup() {
+  const rc = ada.ds_setup(seed >>> 0);
+  if (rc !== 0) { const m = tr("errSetup") + ": code " + rc + " file " + ada.ds_error_file() + " line " + ada.ds_error_line() + " column " + ada.ds_error_column(); errors.push({ message: m }); showErr(m); return false; }
+  showErr(""); event("setup", { seed }); return true;
+}
+function weeks(n) {
+  for (let i = 0; i < n; i++) if (ada.ds_week() !== 0) { const m = tr("errWeek"); errors.push({ message: m }); showErr(m); break; }
+  event("weeks", { n, played: ada.ds_weeks_done() }); click(n > 1 ? 560 : 440); draw();
+}
+const DEPOT_NAMES = ["port", "fwd", "cwd"], UNIT_NAMES = ["uAxis", "uCw"];
+function row(cells, head) { return "<tr>" + cells.map((c) => "<" + (head ? "th" : "td") + ">" + c + "</" + (head ? "th" : "td") + ">").join("") + "</tr>"; }
+function draw() {
+  document.documentElement.lang = lang;
+  for (const k of ["seed", "reset", "week", "run", "debug", "report"]) {
+    const id = { seed: "lblSeed", reset: "btnReset", week: "btnWeek", run: "btnRun", debug: "btnDebug", report: "btnReport" }[k];
+    $(id).textContent = tr(k);
+  }
+  $("intro").textContent = tr("intro"); $("foot").textContent = tr("foot");
+  $("btnSound").textContent = soundOn ? tr("soundOn") : tr("soundOff"); $("btnSound").setAttribute("aria-pressed", String(!soundOn));
+  $("btnDebug").setAttribute("aria-pressed", String(debugOn));
+  document.querySelectorAll(".flag").forEach((f) => f.setAttribute("aria-pressed", String(f.dataset.lang === lang)));
+  $("kDate").textContent = tr("date"); $("kWeek").textContent = tr("weeks"); $("kBal").textContent = tr("bal"); $("kHash").textContent = tr("hash");
+  $("hDepots").textContent = tr("depots"); $("hUnits").textContent = tr("units"); $("hBook").textContent = tr("book");
+  $("rpTitle").textContent = tr("rpTitle"); $("rpPrompt").textContent = tr("rpPrompt"); $("rpGo").textContent = tr("download"); $("rpCancel").textContent = tr("cancel");
+  if (!ada) return;
+  $("vDate").textContent = dateText(); $("vWeek").textContent = ada.ds_weeks_done();
+  const bal = ada.ds_balanced() === 1; $("vBal").textContent = bal ? tr("yes") : tr("no"); $("vBal").className = bal ? "ok" : "no";
+  $("vHash").textContent = hash64();
+  const side = (s) => tr(s === 0 ? "axis" : "cw");
+  const head = [tr("name"), tr("hex"), tr("owner"), ...GOODS.map(tr)];
+  let h = row(head, true);
+  for (let d = 1; d <= 3; d++) if (ada.ds_depot_used(d)) h += row([tr(DEPOT_NAMES[d - 1]), ada.ds_depot_hex(d), side(ada.ds_depot_owner(d)), ...GOODS.map((_, g) => kgText(ada.ds_depot_kg(d, g)))]);
+  $("tDepots").innerHTML = h;
+  h = row(head, true);
+  for (let u = 1; u <= 2; u++) if (ada.ds_unit_used(u)) h += row([tr(UNIT_NAMES[u - 1]), ada.ds_unit_hex(u), side(ada.ds_unit_owner(u)), ...GOODS.map((_, g) => kgText(ada.ds_unit_short_kg(u, g)))]);
+  $("tUnits").innerHTML = h;
+  h = row([tr("owner"), "", "", ...GOODS.map(tr)], true);
+  for (let s = 0; s <= 1; s++) {
+    h += row([side(s), tr("consumed"), "", ...GOODS.map((_, g) => kgText(ada.ds_consumed_kg(s, g)))]);
+    h += row([side(s), tr("lost"), "", ...GOODS.map((_, g) => kgText(ada.ds_lost_kg(s, g)))]);
+  }
+  $("tBook").innerHTML = h;
+  $("dbg").style.display = debugOn ? "block" : "none";
+  if (debugOn) $("dbg").textContent = JSON.stringify({ stamp: STAMP, seed, week: ada.ds_weeks_done(), date: ada.ds_date(), hash: hash64(), balanced: ada.ds_balanced(), events: events.slice(-20), errors }, null, 1);
+}
+
+// ---- Report (F9): poncelet-report v1 ----
+function buildReport(reason, expected) {
+  const book = [0, 1].map((s) => ({ side: s === 0 ? "axis" : "commonwealth", consumed_kg: GOODS.map((_, g) => ada.ds_consumed_kg(s, g)), lost_kg: GOODS.map((_, g) => ada.ds_lost_kg(s, g)) }));
+  const depots = [1, 2, 3].map((d) => ({ depot: d, hex: ada.ds_depot_hex(d), side: ada.ds_depot_owner(d), kg: GOODS.map((_, g) => ada.ds_depot_kg(d, g)) }));
+  const units = [1, 2].map((u) => ({ unit: u, hex: ada.ds_unit_hex(u), side: ada.ds_unit_owner(u), short_kg: GOODS.map((_, g) => ada.ds_unit_short_kg(u, g)) }));
+  return {
+    schema: { name: "poncelet-report", version: 1 },
+    stamp: STAMP,
+    engine: { name: "desert-supply", version: STAMP.split(" ")[0], language: "Ada", target: "wasm32" },
+    game: { id: "desert-supply", version: STAMP.split(" ")[0] },
+    reason, created_at: new Date().toISOString(),
+    seeds: { master: seed },
+    test_key: "desert-supply/" + reason + "/s" + seed + "/w" + ada.ds_weeks_done(),
+    expected: expected || "",
+    replay: { format: "seed-weeks", seed, weeks: ada.ds_weeks_done() },
+    state_hash: hash64(),
+    state_hash_kind: "fnv1a-64 of the whole kernel state (Ds.State.Hash)",
+    state: { date: ada.ds_date(), weeks: ada.ds_weeks_done(), balanced: ada.ds_balanced() === 1, depots, units, book },
+    events: { items: events, dropped }, errors,
+    environment: { ua: navigator.userAgent, lang, language: navigator.language, reduced_motion: matchMedia("(prefers-reduced-motion: reduce)").matches },
+    custom: { sound: soundOn, debug: debugOn }
+  };
+}
+function openReport() { $("rpText").value = ""; $("dlg").style.display = "flex"; $("rpText").focus(); event("report_open", {}); }
+function saveReport() {
+  const rep = buildReport("f9", $("rpText").value);
+  const blob = new Blob([JSON.stringify(rep, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "desert-supply-" + STAMP.split(" ")[1] + "-s" + seed + "-w" + ada.ds_weeks_done() + ".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 300000);
+  $("dlg").style.display = "none"; event("report_saved", {});
+}
+
+// ---- Wiring ----
+$("btnWeek").onclick = () => weeks(1);
+$("btnRun").onclick = () => weeks(13);
+$("btnReset").onclick = () => { click(); const v = Number($("seed").value); if (!Number.isInteger(v) || v < 0 || v > 4294967295) { showErr(tr("errSetup") + ": seed"); return; } seed = v; if (setup()) draw(); };
+$("btnSound").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); event("sound", { on: soundOn }); draw(); click(); };
+$("btnDebug").onclick = () => { debugOn = !debugOn; store.set("debug", debugOn); event("debug", { on: debugOn }); click(); draw(); };
+$("btnReport").onclick = openReport;
+$("rpGo").onclick = saveReport;
+$("rpCancel").onclick = () => { $("dlg").style.display = "none"; };
+document.addEventListener("keydown", (e) => { if (e.key === "F9") { e.preventDefault(); openReport(); } else if (e.key === "Escape") $("dlg").style.display = "none"; });
+document.querySelectorAll(".flag").forEach((f) => { f.onclick = () => { click(); lang = f.dataset.lang; store.set("lang", lang); event("lang", { lang }); draw(); }; });
+
+(async () => {
+  draw();
+  try {
+    const bin = Uint8Array.from(atob(WASM_B64), (c) => c.charCodeAt(0));
+    const { instance } = await WebAssembly.instantiate(bin, { env: { __gnat_put_exception: () => { throw new Error("Ada exception in wasm"); } } });
+    ada = instance.exports;
+    if (setup()) draw();
+  } catch (e) { errors.push({ message: String(e) }); showErr(String(e)); }
+})();
+</script>
+</body>
+</html>

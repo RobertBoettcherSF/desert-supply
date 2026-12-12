@@ -3,10 +3,12 @@ with Ds.Embedded;
 with Ds.State;
 with Ds.Testbed;
 with Ds.Calendar;
+with Ds.Types;
 
 package body Ds.Api is
 
    use type Ds.Data.Error_Code;
+   use type Ds.Types.Amount;
 
    G     : Ds.State.Game;
    P     : Ds.Testbed.Plan;
@@ -59,5 +61,76 @@ package body Ds.Api is
      (Unsigned_32 (Ds.State.Hash (G) and 16#FFFF_FFFF#));
 
    function Date return Integer is (Ds.Calendar.Packed (G.Day));
+
+   function Kg (A : Ds.Types.Amount) return Integer is
+      K : constant Ds.Types.Amount := A / 1000;
+   begin
+      if K > Ds.Types.Amount (Integer'Last) then
+         return -2;
+      end if;
+      return Integer (K);
+   end Kg;
+
+   function Depot_Ok (D : Integer) return Boolean is
+     (D in 1 .. Integer (Ds.Types.Depot_Id'Last)
+      and then G.Depots (Ds.Types.Depot_Id (D)).Used);
+
+   function Unit_Ok (U : Integer) return Boolean is
+     (U in 1 .. Integer (Ds.Types.Unit_Id'Last)
+      and then G.Units (Ds.Types.Unit_Id (U)).Used);
+
+   function Good_Ok (X : Integer) return Boolean is
+     (X in 0 .. Ds.Types.Good'Pos (Ds.Types.Good'Last));
+
+   function Side_Ok (S : Integer) return Boolean is
+     (S in 0 .. Ds.Types.Side'Pos (Ds.Types.Side'Last));
+
+   function Depot_Used (D : Integer) return Integer is
+     (if Depot_Ok (D) then 1 else 0);
+
+   function Depot_Owner (D : Integer) return Integer is
+     (if Depot_Ok (D)
+      then Ds.Types.Side'Pos (G.Depots (Ds.Types.Depot_Id (D)).Owner)
+      else -1);
+
+   function Depot_Hex (D : Integer) return Integer is
+     (if Depot_Ok (D) then Integer (G.Depots (Ds.Types.Depot_Id (D)).Hex)
+      else -1);
+
+   function Depot_Kg (D, Good : Integer) return Integer is
+     (if Depot_Ok (D) and then Good_Ok (Good)
+      then Kg (G.Depots (Ds.Types.Depot_Id (D)).Held
+                 (Ds.Types.Good'Val (Good)))
+      else -1);
+
+   function Unit_Used (U : Integer) return Integer is
+     (if Unit_Ok (U) then 1 else 0);
+
+   function Unit_Owner (U : Integer) return Integer is
+     (if Unit_Ok (U)
+      then Ds.Types.Side'Pos (G.Units (Ds.Types.Unit_Id (U)).Owner)
+      else -1);
+
+   function Unit_Hex (U : Integer) return Integer is
+     (if Unit_Ok (U) then Integer (G.Units (Ds.Types.Unit_Id (U)).Hex)
+      else -1);
+
+   function Unit_Short_Kg (U, Good : Integer) return Integer is
+     (if Unit_Ok (U) and then Good_Ok (Good)
+      then Kg (G.Units (Ds.Types.Unit_Id (U)).Short
+                 (Ds.Types.Good'Val (Good)))
+      else -1);
+
+   function Consumed_Kg (Side, Good : Integer) return Integer is
+     (if Side_Ok (Side) and then Good_Ok (Good)
+      then Kg (G.Book (Ds.Types.Side'Val (Side)).Consumed
+                 (Ds.Types.Good'Val (Good)))
+      else -1);
+
+   function Lost_Kg (Side, Good : Integer) return Integer is
+     (if Side_Ok (Side) and then Good_Ok (Good)
+      then Kg (G.Book (Ds.Types.Side'Val (Side)).Lost
+                 (Ds.Types.Good'Val (Good)))
+      else -1);
 
 end Ds.Api;

@@ -36,4 +36,30 @@ package Ds.Api is
    function Date return Integer
      with Export, Convention => C, External_Name => "ds_date";
 
+   --  State read-out for the page. Goods are numbered 0 Water, 1 Fuel,
+   --  2 Ammo, 3 Stores; sides 0 Axis, 1 Commonwealth. Amounts come back in
+   --  whole kilograms (grams / 1000, rounded down). A bad index gives -1, and
+   --  an amount that does not fit a 32-bit integer gives -2; nothing is
+   --  clamped.
+   function Depot_Used (D : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_depot_used";
+   function Depot_Owner (D : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_depot_owner";
+   function Depot_Hex (D : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_depot_hex";
+   function Depot_Kg (D, Good : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_depot_kg";
+   function Unit_Used (U : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_unit_used";
+   function Unit_Owner (U : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_unit_owner";
+   function Unit_Hex (U : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_unit_hex";
+   function Unit_Short_Kg (U, Good : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_unit_short_kg";
+   function Consumed_Kg (Side, Good : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_consumed_kg";
+   function Lost_Kg (Side, Good : Integer) return Integer
+     with Export, Convention => C, External_Name => "ds_lost_kg";
+
 end Ds.Api;

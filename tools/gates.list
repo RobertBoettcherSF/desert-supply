@@ -1,3 +1,5 @@
 # name<TAB>command, run from the repo root (tools/gates.sh)
 gnat14	GNATMAKE=gnatmake-14 ./run-tests.sh
 gnat12	PATH=/workspace/gnat123/bin:$PATH GNATMAKE=/workspace/gnat123/bin/gnatmake ./run-tests.sh
+check_clean	node tools/check_clean.mjs
+docs	sh tools/check_docs.sh

@@ -5,7 +5,7 @@
 # exit code is the verdict. GNATMAKE picks the compiler, e.g.
 #   GNATMAKE=/workspace/gnat123/bin/gnatmake ./run-tests.sh
 # SKIP_WASM=1 skips the wasm build and says so (for a machine without
-# AdaWebPack); the default is to build it.
+# AdaWebPack); the default is to build it and the page.
 set -e
 cd "$(dirname "$0")"
 if [ -n "${GNATMAKE:-}" ]; then GM=$GNATMAKE
@@ -30,7 +30,7 @@ if ! cmp -s obj/native-hash.txt tests/fixtures/hash.expect; then
   diff tests/fixtures/hash.expect obj/native-hash.txt | head -6 >&2
   exit 1
 fi
-echo "hash ok: $(grep -c '^W ' obj/native-hash.txt) pinned state hashes (5 seeds x weeks 0-12, all balanced)"
+echo "hash ok: $(grep -c '^W ' obj/native-hash.txt) pinned state hashes (5 seeds x weeks 0-12, all balanced) and $(grep -c '^[DULX] ' obj/native-hash.txt) state read-out lines"
 if [ "${SKIP_WASM:-0}" = 1 ]; then
   echo "wasm skipped (SKIP_WASM=1): no native vs wasm comparison in this run"
 else
@@ -41,7 +41,18 @@ else
     diff obj/native-hash.txt obj/wasm-hash.txt | head -6 >&2
     exit 1
   fi
-  echo "wasm hash ok: $(grep -c '^W ' obj/wasm-hash.txt) lines identical to native"
+  echo "wasm hash ok: $(wc -l < obj/wasm-hash.txt | tr -d ' ') lines identical to native"
+  PAGE_DIR=obj/page sh build.sh --page > /dev/null
+  for P in obj/page docs; do
+    node tools/page_check.mjs $P
+    node tools/wasm_check.mjs $P/index.html > obj/page-hash.txt
+    if ! cmp -s obj/native-hash.txt obj/page-hash.txt; then
+      echo "the wasm embedded in $P/index.html differs from native (rebuild docs with: ./build.sh --page):" >&2
+      diff obj/native-hash.txt obj/page-hash.txt | head -6 >&2
+      exit 1
+    fi
+  done
+  echo "page hash ok: the wasm inside the fresh page and inside the committed docs/index.html gives the same lines as native"
 fi
 node tools/check_clean.mjs
 echo "smoke ok"

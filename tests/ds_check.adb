@@ -33,6 +33,9 @@ procedure Ds_Check is
       return (if V < 0 then S else S (S'First + 1 .. S'Last));
    end Img;
 
+   function Sp (V : Long_Long_Integer) return String is (" " & Img (V));
+   function Sp (V : Integer) return String is (Sp (Long_Long_Integer (V)));
+
    function Hex (V : Unsigned_64) return String is
       Digits_16 : constant String := "0123456789abcdef";
       R : String (1 .. 16);
@@ -397,6 +400,40 @@ procedure Ds_Check is
                                 or Unsigned_64 (Ds.Api.Hash_Lo))
                          & Ds.Api.Balanced'Image);
             end loop;
+            --  State read-out after week 12, as the page shows it.
+            for D in 1 .. 4 loop
+               Put_Line ("D" & Sp (Long_Long_Integer (Seed)) & Sp (Long_Long_Integer (D))
+                         & Sp (Ds.Api.Depot_Used (D))
+                         & Sp (Ds.Api.Depot_Owner (D))
+                         & Sp (Ds.Api.Depot_Hex (D))
+                         & Sp (Ds.Api.Depot_Kg (D, 0))
+                         & Sp (Ds.Api.Depot_Kg (D, 1))
+                         & Sp (Ds.Api.Depot_Kg (D, 2))
+                         & Sp (Ds.Api.Depot_Kg (D, 3)));
+            end loop;
+            for U in 1 .. 3 loop
+               Put_Line ("U" & Sp (Long_Long_Integer (Seed)) & Sp (Long_Long_Integer (U))
+                         & Sp (Ds.Api.Unit_Used (U))
+                         & Sp (Ds.Api.Unit_Owner (U))
+                         & Sp (Ds.Api.Unit_Hex (U))
+                         & Sp (Ds.Api.Unit_Short_Kg (U, 0))
+                         & Sp (Ds.Api.Unit_Short_Kg (U, 1))
+                         & Sp (Ds.Api.Unit_Short_Kg (U, 2))
+                         & Sp (Ds.Api.Unit_Short_Kg (U, 3)));
+            end loop;
+            for S in 0 .. 2 loop
+               Put_Line ("L" & Sp (Long_Long_Integer (Seed)) & Sp (Long_Long_Integer (S))
+                         & Sp (Ds.Api.Consumed_Kg (S, 0))
+                         & Sp (Ds.Api.Consumed_Kg (S, 1))
+                         & Sp (Ds.Api.Consumed_Kg (S, 2))
+                         & Sp (Ds.Api.Consumed_Kg (S, 3))
+                         & Sp (Ds.Api.Lost_Kg (S, 0))
+                         & Sp (Ds.Api.Lost_Kg (S, 1))
+                         & Sp (Ds.Api.Lost_Kg (S, 2))
+                         & Sp (Ds.Api.Lost_Kg (S, 3)));
+            end loop;
+            Put_Line ("X" & Sp (Long_Long_Integer (Seed)) & Sp (Ds.Api.Depot_Kg (1, 4))
+                      & Sp (Ds.Api.Unit_Short_Kg (1, -1)));
          end if;
       end loop;
    end Hash_Mode;
