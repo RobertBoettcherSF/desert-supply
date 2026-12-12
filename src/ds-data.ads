@@ -4,9 +4,9 @@
 --
 --     key,subject,value,unit,source,source_ref,note
 --
---  source is manual | hist | own. source_ref must be "Hb <section>" for
---  manual, "<SOURCES key>:<page or paragraph>" for hist and "B-<n>" (a note
---  in docs/BALANCE.md) for own. Errors come back with line and column; a
+--  source is hist | own; any other source is an error. source_ref must be
+--  "<SOURCES key>:<page or paragraph>" for hist and "B-<n>" (a note in
+--  docs/BALANCE.md) for own. Errors come back with line and column; a
 --  missing value is an error, never a default.
 with Ds.Types; use Ds.Types;
 

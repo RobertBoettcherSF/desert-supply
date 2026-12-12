@@ -5,7 +5,7 @@ package Ds.Types with Pure is
    type Side is (Axis, Commonwealth);
    type Role is (Supreme, Logistics, Rear_Area, Air, Front);
    type Good is (Water, Fuel, Ammo, Stores);
-   type Source_Kind is (Manual, Hist, Own);
+   type Source_Kind is (Hist, Own);
 
    Max_Amount : constant := 2**50;
    type Amount is range 0 .. Max_Amount;

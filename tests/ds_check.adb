@@ -265,8 +265,6 @@ procedure Ds_Check is
                when Own =>
                   Check (Contains (Balance, "## " & Ref & " "),
                          At_Row & ": note not in docs/BALANCE.md: " & Ref);
-               when Manual =>
-                  null;  --  local reference only; counted below
             end case;
          end;
       end loop;
@@ -323,8 +321,6 @@ procedure Ds_Check is
 
       Put_Line ("data ok: " & Img (Long_Long_Integer (T.Count)) & " values ("
                 & Img (Long_Long_Integer (Count_Source (T, Hist))) & " hist, "
-                & Img (Long_Long_Integer (Count_Source (T, Manual)))
-                & " manual, "
                 & Img (Long_Long_Integer (Count_Source (T, Own))) & " own),"
                 & " " & Img (Long_Long_Integer (Error_Cases))
                 & " error cases with file, line and column");

@@ -33,7 +33,6 @@ package body Ds.Data is
    function Ref_Ok (Source : Source_Kind; Ref : String) return Boolean is
    begin
       case Source is
-         when Manual => return Starts_With (Ref, "Hb ");
          when Own    => return Starts_With (Ref, "B-");
          when Hist   =>
             for I in Ref'First + 1 .. Ref'Last - 1 loop
@@ -143,10 +142,7 @@ package body Ds.Data is
                declare
                   S : constant String := Line (Starts (5) .. Ends (5));
                begin
-                  if S = "manual" then
-                     R.Source := Manual;
-                     Src := 1;
-                  elsif S = "hist" then
+                  if S = "hist" then
                      R.Source := Hist;
                      Src := 1;
                   elsif S = "own" then
