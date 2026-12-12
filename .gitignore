@@ -1,0 +1,7 @@
+# local only, never commit
+runs/
+obj/
+bin/
+*-private/
+*.pdf
+*_djvu.txt
