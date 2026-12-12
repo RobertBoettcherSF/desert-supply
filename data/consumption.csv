@@ -1,0 +1,17 @@
+key,subject,value,unit,source,source_ref,note
+water_man_day,axis,2273,g,hist,PLAYFAIR-I:p263,half an imperial gallon per man per day; British figure applied to both sides until an Axis source is found
+water_man_day,commonwealth,2273,g,hist,PLAYFAIR-I:p263,half an imperial gallon per man per day (operational allowance Dec 1940)
+water_vehicle_day,axis,4546,g,hist,PLAYFAIR-I:p263,one imperial gallon per radiator per day; British figure applied to both sides
+water_vehicle_day,commonwealth,4546,g,hist,PLAYFAIR-I:p263,one imperial gallon per radiator per day
+stores_man_day,axis,1324,g,hist,FME-101-10:par44b,German field ration 2.92 lb per man per day
+stores_man_day,commonwealth,1324,g,own,B-001,placeholder equal to the Axis ration until a Commonwealth source is found
+fuel_km,soft,172,g,hist,FM101-10-1941:par85+par262,10 miles per US gallon at 6.1 lb per gallon
+fuel_km,tank,573,g,own,B-002,proxy: truck-tractor rate of 3 miles per US gallon; tank rate to be sourced
+ammo_firing,gun,600000,g,own,B-003,placeholder: about 50 rounds of 12 kg per gun and firing
+ammo_firing,man,2000,g,own,B-003,placeholder: small-arms ammunition per man and firing
+loss_week,axis,3,pct,own,B-007,fuel and water held in depots lost per week to evaporation and spillage
+loss_week,commonwealth,3,pct,own,B-007,same rate once sturdy containers are in use
+loss_week_early,axis,3,pct,own,B-008,no flimsy-container period for the Axis
+loss_week_early,commonwealth,8,pct,own,B-008,flimsy 4-gallon tins; direction from PLAYFAIR-I p280 and PLAYFAIR-III p91
+early_from,all,19400610,yyyymmdd,own,B-009,start of the flimsy-tin period: Italy enters the war
+early_to,all,19421231,yyyymmdd,own,B-009,end of the flimsy-tin period: still in use in Dec 1941 (PLAYFAIR-III p91); end of M1 span

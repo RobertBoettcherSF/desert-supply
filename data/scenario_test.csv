@@ -1,0 +1,38 @@
+key,subject,value,unit,source,source_ref,note
+stage_days,stage_1,2,day,own,B-005,a week in three stages of 2 2 and 3 days
+stage_days,stage_2,2,day,own,B-005,
+stage_days,stage_3,3,day,own,B-005,
+hex_km,all,8,km,own,B-006,hex size decided by Robert 2026-12-06
+hexes,all,3,count,own,B-004,test scenario: port and forward area and one enemy hex
+start_date,all,19410406,yyyymmdd,own,B-004,test scenario start
+stock_water,axis_port,200000,kg,own,B-004,
+stock_fuel,axis_port,300000,kg,own,B-004,
+stock_ammo,axis_port,200000,kg,own,B-004,
+stock_stores,axis_port,150000,kg,own,B-004,
+stock_water,axis_forward,50000,kg,own,B-004,
+stock_fuel,axis_forward,60000,kg,own,B-004,
+stock_ammo,axis_forward,40000,kg,own,B-004,
+stock_stores,axis_forward,30000,kg,own,B-004,
+stock_water,cw_point,150000,kg,own,B-004,
+stock_fuel,cw_point,150000,kg,own,B-004,
+stock_ammo,cw_point,150000,kg,own,B-004,
+stock_stores,cw_point,100000,kg,own,B-004,
+arrival_water,axis_port,60000,kg,own,B-004,per week
+arrival_fuel,axis_port,120000,kg,own,B-004,per week
+arrival_ammo,axis_port,50000,kg,own,B-004,per week
+arrival_stores,axis_port,40000,kg,own,B-004,per week
+arrival_water,cw_point,70000,kg,own,B-004,per week
+arrival_fuel,cw_point,60000,kg,own,B-004,per week
+arrival_ammo,cw_point,40000,kg,own,B-004,per week
+arrival_stores,cw_point,30000,kg,own,B-004,per week
+forward_share,axis_port,50,pct,own,B-004,share of the port stock sent forward each week
+men,axis_unit,6000,count,own,B-004,test formation; not a historical unit
+soft,axis_unit,600,count,own,B-004,
+tanks,axis_unit,80,count,own,B-004,
+guns,axis_unit,36,count,own,B-004,
+men,cw_unit,8000,count,own,B-004,test formation; not a historical unit
+soft,cw_unit,500,count,own,B-004,
+tanks,cw_unit,20,count,own,B-004,
+guns,cw_unit,48,count,own,B-004,
+move_max_hexes,all,3,count,own,B-004,stand-in movement: 0 to 3 hexes per stage
+fight_from_d66,all,51,d66,own,B-004,stand-in combat: a firing on a d66 of 51 or more
